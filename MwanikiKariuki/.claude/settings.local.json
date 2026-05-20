@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/Ernest/Desktop\" | grep -i carlmax|png|jpg 2>/dev/**)",
+      "Bash(findstr /i \"carlmax png jpg\")",
+      "PowerShell(Test-Path \"C:\\\\Users\\\\Ernest\\\\Desktop\\\\carlmax\"; \\(Get-Item \"C:\\\\Users\\\\Ernest\\\\Desktop\\\\carlmax\"\\).GetType\\(\\).Name)",
+      "PowerShell([System.IO.Directory]::GetFiles\\(\"C:\\\\Users\\\\Ernest\\\\Desktop\"\\) | ForEach-Object { [System.IO.Path]::GetFileName\\($_\\) })",
+      "PowerShell([System.IO.Directory]::GetFiles\\(\"C:\\\\Users\\\\Ernest\\\\Desktop\\\\MwanikiKariuki\\\\Images\"\\) | ForEach-Object { [System.IO.Path]::GetFileName\\($_\\) })",
+      "PowerShell([System.IO.Directory]::GetFiles\\(\"C:\\\\Users\\\\Ernest\\\\Desktop\\\\carlmax\"\\) | ForEach-Object { [System.IO.Path]::GetFileName\\($_\\) })",
+      "Bash(npx create-next-app@latest lexrag --typescript --tailwind --eslint --app --no-src-dir --import-alias=\"@/*\" --use-npm)",
+      "Bash(export PATH=\"$PATH:/c/Program Files/nodejs:/c/Users/Ernest/AppData/Roaming/npm\")",
+      "Bash(npm install *)"
+    ]
+  }
+}

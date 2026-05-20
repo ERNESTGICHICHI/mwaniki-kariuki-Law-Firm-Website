@@ -105,3 +105,133 @@ document.querySelectorAll('.practice-card, .investor-card').forEach(card => {
   }, { threshold: 0.12 });
   els.forEach(el => observer.observe(el));
 })();
+
+// 8. Chatbot widget for firm Q&A and email escalation
+(function initChatbot() {
+  const chatData = [
+    {
+      questions: ['practice areas', 'services', 'areas of practice', 'practice area'],
+      answer: 'Conveyancing & Property, Corporate & Commercial Law, Litigation (Tribunals to Supreme Court), Arbitration & ADR, Intellectual Property, Family Law & Succession, Employment & Industrial Relations, Personal Injuries & Insurance, Environmental & Planning Law, and Tax & Revenue Practice.'
+    },
+    {
+      questions: ['office', 'location', 'address'],
+      answer: 'Golf View Office Suites, 7th Floor, Suite A7(i), Wambui Road, next to Muthaiga Primary School, Nairobi, Kenya. The firm can also be reached at Shankardass House, 2nd Floor, Suite 204, Moi Avenue, Nairobi.'
+    },
+    {
+      questions: ['contact', 'phone', 'call'],
+      answer: 'Phone: +254 (020) 2358706. Mobile: +254 725 869 373, or email info@mwanikikariukiadvocates.com.'
+    },
+    {
+      questions: ['team', 'lawyer', 'advocate', 'associate', 'partner'],
+      answer: 'The team is led by Mwaniki Kariuki (Founder & Managing Partner, admitted 2008, LLB University of Nairobi), joined by Caroline Thuo (Senior Associate, LLM International Trade & Investment Law, former partner at Hamilton Harrison & Mathews).'
+    },
+    {
+      questions: ['admission', 'high court', 'law school', 'llb'],
+      answer: 'Our advocates are admitted to the High Court of Kenya and hold law degrees from Kenyan universities, plus diplomas from the Kenya School of Law.'
+    },
+    {
+      questions: ['appointment', 'consultation', 'meeting'],
+      answer: 'Call +254 (020) 2358706 or mobile +254 725 869 373, or visit the Contact page on the website to send a message directly to the firm. Walk-in consultations are welcome during office hours at our Nairobi offices.'
+    }
+  ];
+
+  const widget = document.createElement('div');
+  widget.className = 'chat-widget';
+  widget.innerHTML = `
+    <button type="button" class="chat-toggle" aria-label="Open chat">💬 Chat</button>
+    <div class="chat-panel" role="dialog" aria-label="Firm support chat">
+      <div class="chat-header">
+        <h4>Ask about Mwaniki Kariuki &amp; Co.</h4>
+        <button type="button" class="chat-close" aria-label="Close chat">✕</button>
+      </div>
+      <div class="chat-messages"></div>
+      <div class="chat-suggestions" aria-label="Suggested questions">
+        <button type="button" class="chat-suggestion">What practice areas does the firm cover?</button>
+        <button type="button" class="chat-suggestion">Where is the firm located?</button>
+        <button type="button" class="chat-suggestion">How can I book a consultation?</button>
+        <button type="button" class="chat-suggestion">What is the firm’s contact email and phone?</button>
+        <button type="button" class="chat-suggestion">Who is on the team?</button>
+      </div>
+      <div class="chat-input-bar">
+        <input type="text" class="chat-input" placeholder="Ask a question..." aria-label="Chat question input">
+        <button type="button" class="chat-send">Send</button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(widget);
+
+  const toggle = widget.querySelector('.chat-toggle');
+  const panel = widget.querySelector('.chat-panel');
+  const closeBtn = widget.querySelector('.chat-close');
+  const messages = widget.querySelector('.chat-messages');
+  const input = widget.querySelector('.chat-input');
+  const send = widget.querySelector('.chat-send');
+  const suggestionButtons = widget.querySelectorAll('.chat-suggestion');
+
+  const addMessage = (text, type = 'bot') => {
+    const msg = document.createElement('div');
+    msg.className = `chat-message ${type}`;
+    msg.innerHTML = text;
+    messages.appendChild(msg);
+    messages.scrollTop = messages.scrollHeight;
+  };
+
+  const getAnswer = (question) => {
+    const normalized = question.toLowerCase();
+    for (const item of chatData) {
+      if (item.questions.some(keyword => normalized.includes(keyword))) {
+        return item.answer;
+      }
+    }
+    return null;
+  };
+
+  const askQuestion = (question) => {
+    addMessage(question, 'user');
+    const answer = getAnswer(question);
+    if (answer) {
+      setTimeout(() => addMessage(answer, 'bot'), 300);
+    } else {
+      setTimeout(() => {
+        addMessage('I am here to answer questions about the firm. For additional or detailed inquiries, please email <a href="mailto:info@mwanikikariukiadvocates.com">info@mwanikikariukiadvocates.com</a>.', 'bot');
+      }, 300);
+    }
+    input.value = '';
+    input.focus();
+  };
+
+  suggestionButtons.forEach(button => {
+    button.addEventListener('click', () => askQuestion(button.textContent));
+  });
+
+  const submitMessage = () => {
+    const text = input.value.trim();
+    if (!text) return;
+    addMessage(text, 'user');
+    const answer = getAnswer(text);
+    if (answer) {
+      setTimeout(() => addMessage(answer, 'bot'), 300);
+    } else {
+      setTimeout(() => {
+        addMessage('I am here to answer questions about the firm. For additional or detailed inquiries, please email <a href="mailto:info@mwanikikariukiadvocates.com">info@mwanikikariukiadvocates.com</a>.', 'bot');
+      }, 300);
+    }
+    input.value = '';
+    input.focus();
+  };
+
+  toggle.addEventListener('click', () => {
+    const isOpen = panel.classList.toggle('open');
+    if (isOpen && !messages.children.length) {
+      addMessage('Hello! I can answer questions about Mwaniki Kariuki &amp; Co. Advocates. What would you like to know?', 'bot');
+    }
+    if (isOpen) input.focus();
+  });
+
+  closeBtn.addEventListener('click', () => panel.classList.remove('open'));
+  send.addEventListener('click', submitMessage);
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') submitMessage();
+  });
+})();
